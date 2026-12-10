@@ -77,23 +77,23 @@ export const ManualTab: React.FC<ManualTabProps> = ({ currentUser }) => {
 
           <div className="sub-card" style={{ borderLeft: '6px solid #f59e0b', background: '#fffbeb' }}>
             <h3 style={{ fontSize: 19, color: '#b45309', marginBottom: 10 }}>
-              📥 1. 기존 구글 시트 데이터 저장 및 이관 방법
+              📥 1. 기존 구글 시트 데이터 이관 및 전체 백업 방법
             </h3>
             <p style={{ fontSize: 14, color: '#78350f', margin: '0 0 10px 0' }}>
-              💡 <b>가장 쉬운 방법:</b> 구글 시트에서 <b>파일 → 다운로드 → Microsoft Excel (.xlsx)</b>으로 파일 하나만 내려받아 그대로 올리시면 됩니다! (한글이 깨지지 않으며, 앱이 알아서 <code>members</code> 탭과 <code>attendance_log</code> 탭을 찾아 읽습니다. <code>.csv</code> 파일도 한글 자동 복원을 지원합니다.)
+              💡 <b>가장 쉬운 방법:</b> 구글 시트에서 <b>파일 → 다운로드 → Microsoft Excel (.xlsx)</b>으로 파일 하나만 내려받아 그대로 올리시면 됩니다! (한글이 깨지지 않으며, 앱이 알아서 <code>members</code>·<code>attendance_log</code>·<code>prayer_log</code>·<code>reports</code>·<code>notices</code>·<code>users</code> 시트를 한 번에 찾아 읽습니다. 개별 <code>.csv</code> 파일도 대상을 골라 올릴 수 있습니다.)
             </p>
             <ol style={{ margin: 0, paddingLeft: 20, lineHeight: 1.85 }}>
               <li>
                 <b>구글 시트에서 파일 내려받기</b>: 기존 구글 스프레드시트에서 <b>파일 → 다운로드 → Microsoft Excel (.xlsx)</b>을 눌러 한 파일로 저장합니다.
               </li>
               <li>
-                <b>명단 한꺼번에 올리기</b>: <b>[👥 명단 관리] → [📤 엑셀 일괄 업로드]</b>에서 내려받은 <code>.xlsx</code> 파일을 선택하면 앱이 자동으로 <code>members</code> 시트를 찾아 읽어옵니다. 미리보기를 확인한 뒤 <b>일괄 등록하기</b>를 누릅니다.
+                <b>전체 시트 한꺼번에 올리기</b>: <b>[🛠️ 관리자 설정] → [📤 전체 데이터 일괄 이관 / 복원]</b>에서 내려받은 <code>.xlsx</code> 파일을 선택하면 명단·출석·기도제목·사역보고·공지·교사 건수가 자동으로 표시됩니다. 원하는 항목만 체크한 뒤 <b>[🚀 선택한 항목 일괄 불러오기]</b>를 누르세요. (명단만 따로 올릴 때는 <b>[👥 명단 관리] → [📤 엑셀 일괄 업로드]</b>도 이용할 수 있습니다.)
               </li>
               <li>
-                <b>교사/인도자 계정 등록</b>: <b>[🛠️ 관리자 설정] → [👤 사용자 및 권한 표 편집]</b>에서 이름·역할(<code>admin</code> / <code>leader</code> / <code>viewer</code>)·담당 소그룹을 입력하고 <b>[+ 교사 등록]</b>을 누릅니다. 이후 각 교사는 로그인 화면 <b>[회원가입]</b>에서 본인 실명으로 아이디/비밀번호를 직접 만들 수 있습니다. (비밀번호 분실 시 <b>[가입 초기화]</b> 버튼 클릭)
+                <b>전체 데이터 일괄 백업하기</b>: <b>[🛠️ 관리자 설정] → [📦 전체 데이터 일괄 백업 (.xlsx)]</b> 버튼을 누르면 현재 DB의 명단·출석기록·기도제목·사역보고·공지·교사목록(비밀번호 제외) 6개 시트를 엑셀 파일 1개로 언제든 안전하게 백업할 수 있습니다.
               </li>
               <li>
-                <b>과거 출석 테스트 데이터 올리기 (선택)</b>: <b>[🛠️ 관리자 설정]</b> 중간의 <b>[📥 기존 출석 기록(attendance_log) 엑셀 이관]</b>에 같은 <code>.xlsx</code> 파일을 올리면 앱이 자동으로 <code>attendance_log</code> 시트를 찾아 이관하므로 바로 통계·출석 화면을 테스트할 수 있습니다.
+                <b>교사/인도자 계정 관리</b>: <b>[🛠️ 관리자 설정] → [👤 사용자 및 권한 표 편집]</b>에서 이름·역할(<code>admin</code> / <code>leader</code> / <code>viewer</code>)·담당 소그룹을 직접 등록·수정할 수 있습니다. 이후 각 교사는 로그인 화면 <b>[회원가입]</b>에서 본인 실명으로 아이디/비밀번호를 직접 만들 수 있습니다. (비밀번호 분실 시 <b>[가입 초기화]</b> 버튼 클릭)
               </li>
             </ol>
           </div>

@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { AttendanceLog } from '../types';
-import { getErrorMessage, normalizeDateStr } from '../utils/format';
-import { readSpreadsheetRows } from '../utils/spreadsheet';
+import { getErrorMessage } from '../utils/format';
+import { AdminBackupSection } from './AdminBackupSection';
 
 interface AdminUserRow {
   id: number;
@@ -13,11 +12,12 @@ interface AdminUserRow {
 }
 
 interface AdminTabProps {
+  allGroups: string[];
   onRefresh: () => Promise<void>;
   showToast: (msg: string) => void;
 }
 
-export const AdminTab: React.FC<AdminTabProps> = ({ onRefresh, showToast }) => {
+export const AdminTab: React.FC<AdminTabProps> = ({ allGroups, onRefresh, showToast }) => {
   const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [editedUsers, setEditedUsers] = useState<Record<number, AdminUserRow>>({});
   const [newName, setNewName] = useState('');
@@ -119,38 +119,6 @@ export const AdminTab: React.FC<AdminTabProps> = ({ onRefresh, showToast }) => {
     }
     showToast(`${name} 님의 가입 정보(아이디/비번)를 초기화했습니다. 다시 회원가입할 수 있습니다.`);
     await loadUsers();
-  };
-
-  // 과거 출석 기록 엑셀 업로드 (2026 더미 테스트용)
-  const handleAttendanceExcelUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !supabase) return;
-    try {
-      const { sheetName, rows } = await readSpreadsheetRows(file, ['attendance_log', 'attendance', '출석']);
-
-      const payload: AttendanceLog[] = rows
-        .map((r) => ({
-          att_date: normalizeDateStr(r['날짜'] ?? r['att_date']),
-          meeting_name: String(r['모임명'] ?? r['meeting_name'] ?? '').trim(),
-          member_name: String(r['이름'] ?? r['member_name'] ?? '').trim(),
-          group_name: String(r['소그룹'] ?? r['group_name'] ?? '').trim(),
-          status: String(r['출석여부'] ?? r['status'] ?? '출석').trim() || '출석',
-        }))
-        .filter((x) => x.att_date && x.meeting_name && x.member_name);
-
-      if (payload.length === 0) {
-        showToast('업로드할 유효한 출석 행이 없습니다.');
-        return;
-      }
-
-      const { error } = await supabase
-        .from('attend_attendance_log')
-        .upsert(payload, { onConflict: 'att_date,meeting_name,member_name,group_name', ignoreDuplicates: true });
-      if (error) throw error;
-      showToast(`'${sheetName}' 시트에서 출석 기록 ${payload.length}건이 이관되었습니다.`);
-    } catch (err: unknown) {
-      showToast('출석 이관 오류: ' + getErrorMessage(err));
-    }
   };
 
   // 2027년 데이터 선택 초기화
@@ -293,14 +261,13 @@ export const AdminTab: React.FC<AdminTabProps> = ({ onRefresh, showToast }) => {
         </div>
       </div>
 
-      {/* 2. 과거 출석 기록 일괄 업로드 (2026 테스트용) */}
-      <div className="sub-card">
-        <h3 style={{ fontSize: 18, marginBottom: 8 }}>📥 기존 출석 기록(attendance_log) 엑셀 이관</h3>
-        <p style={{ fontSize: 13, color: '#64748b', marginTop: 0 }}>
-          구글 시트의 <code>attendance_log</code> 시트를 <code>.xlsx</code>로 내려받아 올리면, 과거 데이터로 통계·출석 기능을 테스트할 수 있습니다.
-        </p>
-        <input type="file" accept=".xlsx,.xls,.csv" onChange={handleAttendanceExcelUpload} />
-      </div>
+      {/* 2. 전체 데이터 일괄 백업 및 다중 시트 일괄 이관 */}
+      <AdminBackupSection
+        existingGroups={allGroups}
+        onRefresh={onRefresh}
+        onUsersReload={loadUsers}
+        showToast={showToast}
+      />
 
       {/* 3. 2027년 새 출발 선택 초기화 */}
       <div className="sub-card" style={{ border: '1px solid #fecaca', background: '#fef2f2' }}>

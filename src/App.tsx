@@ -278,7 +278,7 @@ export const App: React.FC = () => {
                   {activeTab === 'manual' && <ManualTab currentUser={currentUser} />}
                   {activeTab === 'devlog' && <DevlogTab />}
                   {activeTab === 'admin' && currentUser.role === 'admin' && (
-                    <AdminTab onRefresh={loadAllData} showToast={showToast} />
+                    <AdminTab allGroups={allGroups} onRefresh={loadAllData} showToast={showToast} />
                   )}
                 </>
               )}
