@@ -3,7 +3,7 @@ import Chart from 'chart.js/auto';
 import * as XLSX from 'xlsx';
 import { supabase } from '../lib/supabase';
 import { AppUser, AttendanceLog } from '../types';
-import { getTodayStr, isGroupMatch } from '../utils/format';
+import { getErrorMessage, getTodayStr, isGroupMatch } from '../utils/format';
 
 interface StatsTabProps {
   currentUser: AppUser;
@@ -80,7 +80,7 @@ export const StatsTab: React.FC<StatsTabProps> = ({ currentUser, allGroups, show
         showToast('해당 기간의 출석 기록이 없습니다.');
       }
     } catch (err: unknown) {
-      showToast('통계 조회 실패: ' + (err instanceof Error ? err.message : '오류'));
+      showToast('통계 조회 실패: ' + getErrorMessage(err));
     } finally {
       setLoading(false);
     }

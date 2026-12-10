@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { AttendanceLog } from '../types';
-import { normalizeDateStr } from '../utils/format';
+import { getErrorMessage, normalizeDateStr } from '../utils/format';
 import { readSpreadsheetRows } from '../utils/spreadsheet';
 
 interface AdminUserRow {
@@ -149,8 +149,7 @@ export const AdminTab: React.FC<AdminTabProps> = ({ onRefresh, showToast }) => {
       if (error) throw error;
       showToast(`'${sheetName}' 시트에서 출석 기록 ${payload.length}건이 이관되었습니다.`);
     } catch (err: unknown) {
-      const msg = (err as { message?: string })?.message || (err instanceof Error ? err.message : '오류');
-      showToast('출석 이관 오류: ' + msg);
+      showToast('출석 이관 오류: ' + getErrorMessage(err));
     }
   };
 
@@ -176,7 +175,7 @@ export const AdminTab: React.FC<AdminTabProps> = ({ onRefresh, showToast }) => {
       showToast('선택한 데이터가 깨끗하게 초기화되었습니다!');
       await onRefresh();
     } catch (err: unknown) {
-      showToast('초기화 실패: ' + (err instanceof Error ? err.message : '오류'));
+      showToast('초기화 실패: ' + getErrorMessage(err));
     } finally {
       setResetting(false);
     }

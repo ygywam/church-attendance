@@ -213,3 +213,15 @@ export function computeMonthlyBirthdays(
 
   return result;
 }
+
+export function getErrorMessage(err: unknown, fallback = '알 수 없는 오류'): string {
+  if (!err) return fallback;
+  if (err instanceof Error && err.message) return err.message;
+  if (typeof err === 'object') {
+    const e = err as { message?: string; details?: string; hint?: string; code?: string };
+    const parts = [e.message, e.details, e.hint].filter(Boolean);
+    if (parts.length > 0) return parts.join(' / ');
+    if (e.code) return `코드: ${e.code}`;
+  }
+  return String(err) || fallback;
+}

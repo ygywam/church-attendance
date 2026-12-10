@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { AppUser, Member, PrayerLog } from '../types';
-import { getTodayStr, isGroupMatch } from '../utils/format';
+import { getErrorMessage, getTodayStr, isGroupMatch } from '../utils/format';
 
 interface PrayerTabProps {
   currentUser: AppUser;
@@ -86,7 +86,7 @@ export const PrayerTab: React.FC<PrayerTabProps> = ({
       showToast('기도제목이 저장되었습니다.');
       await onRefresh();
     } catch (err: unknown) {
-      showToast('저장 실패: ' + (err instanceof Error ? err.message : '오류'));
+      showToast('저장 실패: ' + getErrorMessage(err));
     } finally {
       setSaving(false);
     }

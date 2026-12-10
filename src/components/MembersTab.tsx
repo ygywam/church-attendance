@@ -5,6 +5,7 @@ import { AppUser, Member } from '../types';
 import {
   formatBirthForStorage,
   formatPhoneForStorage,
+  getErrorMessage,
   isGroupMatch,
   resolveCanonicalGroup,
 } from '../utils/format';
@@ -68,6 +69,7 @@ export const MembersTab: React.FC<MembersTabProps> = ({
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const [uploadPreview, setUploadPreview] = useState<Omit<Member, 'id'>[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
 
   const isReadOnly = currentUser.role === 'viewer';
 
@@ -147,7 +149,7 @@ export const MembersTab: React.FC<MembersTabProps> = ({
       setSheetEditMode(false);
       await onRefresh();
     } catch (err: unknown) {
-      showToast('일괄 저장 실패: ' + (err instanceof Error ? err.message : '오류'));
+      showToast('일괄 저장 실패: ' + getErrorMessage(err));
     } finally {
       setSavingSheet(false);
     }
@@ -219,7 +221,7 @@ export const MembersTab: React.FC<MembersTabProps> = ({
       setModalOpen(false);
       await onRefresh();
     } catch (err: unknown) {
-      showToast('저장 실패: ' + (err instanceof Error ? err.message : '오류'));
+      showToast('저장 실패: ' + getErrorMessage(err));
     } finally {
       setSavingModal(false);
     }
@@ -234,7 +236,7 @@ export const MembersTab: React.FC<MembersTabProps> = ({
       showToast('명단에서 삭제되었습니다.');
       await onRefresh();
     } catch (err: unknown) {
-      showToast('삭제 실패: ' + (err instanceof Error ? err.message : '오류'));
+      showToast('삭제 실패: ' + getErrorMessage(err));
     }
   };
 
@@ -281,8 +283,11 @@ export const MembersTab: React.FC<MembersTabProps> = ({
   const handleExcelFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setUploadError('');
     try {
       const { sheetName, rows: rawRows } = await readSpreadsheetRows(file, ['members', '명단']);
+
+      const cleanText = (v: unknown) => String(v || '').replace(/\u0000/g, '').trim();
 
       const parsed: Omit<Member, 'id'>[] = rawRows
         .map((r) => {
@@ -295,9 +300,9 @@ export const MembersTab: React.FC<MembersTabProps> = ({
             }
             return '';
           };
-          const name = String(getCol(['이름', 'name']) || '').trim();
-          const groupRaw = String(getCol(['소그룹', '구역', '조', 'group']) || '').trim();
-          const lunarRaw = String(getCol(['음양', '음/양', '음력', '음', 'lunar']) || '').trim();
+          const name = cleanText(getCol(['이름', 'name']));
+          const groupRaw = cleanText(getCol(['소그룹', '구역', '조', 'group']));
+          const lunarRaw = cleanText(getCol(['음양', '음/양', '음력', '음', 'lunar']));
           const lunarLower = lunarRaw.toLowerCase();
           const isLunar =
             lunarRaw !== '' &&
@@ -306,17 +311,21 @@ export const MembersTab: React.FC<MembersTabProps> = ({
             lunarLower !== 'n' &&
             lunarLower !== 'no' &&
             lunarLower !== 'false';
-          const famRaw = String(getCol(['가족id', '가족', 'famid']) || '').trim();
+          const famRaw = cleanText(getCol(['가족id', '가족', 'famid']));
+          const parsedFam = famRaw ? parseInt(famRaw.replace(/[^0-9-]/g, ''), 10) : NaN;
+          const safeFamId =
+            Number.isInteger(parsedFam) && parsedFam >= 0 && parsedFam <= 2147483647 ? parsedFam : null;
+
           return {
             name,
-            gender: String(getCol(['성별', 'gender']) || '').trim(),
+            gender: cleanText(getCol(['성별', 'gender'])),
             birth_date: formatBirthForStorage(getCol(['생일', '생년월일', 'birth'])),
             is_lunar: isLunar ? '음력' : '양력',
             phone: formatPhoneForStorage(getCol(['전화번호', '연락처', 'phone'])),
-            address: String(getCol(['주소', 'address']) || '').trim(),
-            family_id: famRaw ? parseInt(famRaw, 10) || null : null,
+            address: cleanText(getCol(['주소', 'address'])),
+            family_id: safeFamId,
             group_name: resolveCanonicalGroup(groupRaw, allGroups),
-            role_note: String(getCol(['직분', '비고', 'role', 'note']) || '').trim(),
+            role_note: cleanText(getCol(['직분', '비고', 'role', 'note'])),
           };
         })
         .filter((item) => item.name !== '');
@@ -328,22 +337,31 @@ export const MembersTab: React.FC<MembersTabProps> = ({
         showToast(`'${sheetName}' 시트에서 ${parsed.length}명을 불러왔습니다. 미리보기 확인 후 등록해 주세요.`);
       }
     } catch (err: unknown) {
-      showToast('엑셀 읽기 오류: ' + (err instanceof Error ? err.message : '파일 형식 확인'));
+      const msg = getErrorMessage(err, '파일 형식 확인');
+      setUploadError(msg);
+      showToast('엑셀 읽기 오류: ' + msg);
     }
   };
 
   const handleConfirmUpload = async () => {
     if (!supabase || uploadPreview.length === 0) return;
     setUploading(true);
+    setUploadError('');
     try {
-      const { error } = await supabase.from('attend_members').insert(uploadPreview);
-      if (error) throw error;
+      const chunkSize = 100;
+      for (let i = 0; i < uploadPreview.length; i += chunkSize) {
+        const chunk = uploadPreview.slice(i, i + chunkSize);
+        const { error } = await supabase.from('attend_members').insert(chunk);
+        if (error) throw error;
+      }
       showToast(`${uploadPreview.length}명의 명단이 일괄 등록되었습니다!`);
       setUploadPreview([]);
       setUploadModalOpen(false);
       await onRefresh();
     } catch (err: unknown) {
-      showToast('업로드 실패: ' + (err instanceof Error ? err.message : '오류'));
+      const msg = getErrorMessage(err);
+      setUploadError(msg);
+      showToast('업로드 실패: ' + msg);
     } finally {
       setUploading(false);
     }
@@ -395,6 +413,7 @@ export const MembersTab: React.FC<MembersTabProps> = ({
                 className="btn-secondary"
                 onClick={() => {
                   setUploadPreview([]);
+                  setUploadError('');
                   setUploadModalOpen(true);
                 }}
               >
@@ -776,6 +795,23 @@ export const MembersTab: React.FC<MembersTabProps> = ({
                     외 {uploadPreview.length - 50}명 더 있음 (총 {uploadPreview.length}명)
                   </div>
                 )}
+              </div>
+            )}
+
+            {uploadError && (
+              <div
+                style={{
+                  background: '#fef2f2',
+                  color: '#b91c1c',
+                  border: '1px solid #fecaca',
+                  borderRadius: 8,
+                  padding: '10px 12px',
+                  fontSize: 13,
+                  marginBottom: 12,
+                  wordBreak: 'break-word',
+                }}
+              >
+                ⚠️ <b>업로드 실패 사유:</b> {uploadError}
               </div>
             )}
 

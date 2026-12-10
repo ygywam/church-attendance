@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { AppUser, ReportItem } from '../types';
-import { getTodayStr } from '../utils/format';
+import { getErrorMessage, getTodayStr } from '../utils/format';
 
 interface ReportTabProps {
   currentUser: AppUser;
@@ -78,7 +78,7 @@ export const ReportTab: React.FC<ReportTabProps> = ({
       setRepContent('');
       await onRefresh();
     } catch (err: unknown) {
-      showToast('저장 실패: ' + (err instanceof Error ? err.message : '오류'));
+      showToast('저장 실패: ' + getErrorMessage(err));
     } finally {
       setSaving(false);
     }
@@ -93,7 +93,7 @@ export const ReportTab: React.FC<ReportTabProps> = ({
       showToast('보고서가 삭제되었습니다.');
       await onRefresh();
     } catch (err: unknown) {
-      showToast('삭제 실패: ' + (err instanceof Error ? err.message : '오류'));
+      showToast('삭제 실패: ' + getErrorMessage(err));
     }
   };
 
@@ -109,7 +109,7 @@ export const ReportTab: React.FC<ReportTabProps> = ({
       showToast('피드백 답변이 저장되었습니다.');
       await onRefresh();
     } catch (err: unknown) {
-      showToast('답변 저장 실패: ' + (err instanceof Error ? err.message : '오류'));
+      showToast('답변 저장 실패: ' + getErrorMessage(err));
     }
   };
 

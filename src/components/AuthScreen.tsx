@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { AppUser } from '../types';
-import { resolveCanonicalGroup } from '../utils/format';
+import { getErrorMessage, resolveCanonicalGroup } from '../utils/format';
 
 interface AuthScreenProps {
   existingGroups: string[];
@@ -67,8 +67,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       };
       onLoginSuccess(user);
     } catch (err: unknown) {
-      const msg = (err as { message?: string })?.message || (err instanceof Error ? err.message : '로그인 중 오류가 발생했습니다.');
-      setLoginErr(msg);
+      setLoginErr(getErrorMessage(err, '로그인 중 오류가 발생했습니다.'));
     } finally {
       setLoading(false);
     }
@@ -106,8 +105,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       setMode('login');
       setLoginId(regId.trim());
     } catch (err: unknown) {
-      const msg = (err as { message?: string })?.message || (err instanceof Error ? err.message : '회원가입 중 오류가 발생했습니다.');
-      setSignupErr(msg);
+      setSignupErr(getErrorMessage(err, '회원가입 중 오류가 발생했습니다.'));
     } finally {
       setLoading(false);
     }

@@ -120,6 +120,18 @@ BEGIN
   END LOOP;
 END $$;
 
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+  public.attend_members,
+  public.attend_attendance_log,
+  public.attend_prayer_log,
+  public.attend_reports,
+  public.attend_users,
+  public.attend_notices
+TO anon, authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
+NOTIFY pgrst, 'reload schema';
+
 -- ============================================================================
 -- 인증용 RPC 함수 (비밀번호 비교를 서버 측에서 처리)
 -- ============================================================================

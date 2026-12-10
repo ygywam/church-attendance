@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { AppUser, Member, NoticeItem } from '../types';
-import { computeMonthlyBirthdays, getTodayStr } from '../utils/format';
+import { computeMonthlyBirthdays, getErrorMessage, getTodayStr } from '../utils/format';
 
 interface HomeTabProps {
   currentUser: AppUser;
@@ -69,7 +69,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
       setEditingNotice(false);
       showToast('공지사항이 저장되었습니다.');
     } catch (err: unknown) {
-      showToast('공지 저장 오류: ' + (err instanceof Error ? err.message : '알 수 없는 오류'));
+      showToast('공지 저장 오류: ' + getErrorMessage(err));
     } finally {
       setSavingNotice(false);
     }

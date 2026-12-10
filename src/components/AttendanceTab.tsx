@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { AppUser, AttendanceLog, Member, SortOption } from '../types';
-import { getMeetingsForGroup, getTodayStr, isGroupMatch } from '../utils/format';
+import { getErrorMessage, getMeetingsForGroup, getTodayStr, isGroupMatch } from '../utils/format';
 
 interface AttendanceTabProps {
   currentUser: AppUser;
@@ -63,7 +63,7 @@ export const AttendanceTab: React.FC<AttendanceTabProps> = ({
       setCheckedKeys(nextSet);
       setLockChecked(false);
     } catch (err: unknown) {
-      showToast('출석 기록 조회 실패: ' + (err instanceof Error ? err.message : '오류'));
+      showToast('출석 기록 조회 실패: ' + getErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -186,7 +186,7 @@ export const AttendanceTab: React.FC<AttendanceTabProps> = ({
       showToast(`출석 ${rowsToInsert.length}건이 저장되었습니다!`);
       await fetchDayAttendance(attDate);
     } catch (err: unknown) {
-      showToast('출석 저장 실패: ' + (err instanceof Error ? err.message : '오류'));
+      showToast('출석 저장 실패: ' + getErrorMessage(err));
     } finally {
       setSaving(false);
     }

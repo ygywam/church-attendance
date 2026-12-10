@@ -12,6 +12,7 @@ import { ReportTab } from './components/ReportTab';
 import { StatsTab } from './components/StatsTab';
 import { supabase } from './lib/supabase';
 import { AppUser, Member, NoticeItem, PrayerLog, ReportItem, TabId } from './types';
+import { getErrorMessage } from './utils/format';
 
 const STORAGE_KEY = 'hoijeong_att_user_v5';
 
@@ -73,8 +74,7 @@ export const App: React.FC = () => {
       setReports((repRes.data || []) as ReportItem[]);
       setNotice(notRes.data && notRes.data.length > 0 ? (notRes.data[0] as NoticeItem) : null);
     } catch (err: unknown) {
-      const msg = (err as { message?: string })?.message || (err instanceof Error ? err.message : String(err));
-      showToast('데이터 불러오기 오류: ' + msg);
+      showToast('데이터 불러오기 오류: ' + getErrorMessage(err));
     } finally {
       setLoadingInit(false);
     }
