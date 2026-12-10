@@ -1,0 +1,21 @@
+1264: '    function updateGroupSelect() {\r\n'
+1265: '      try {\r\n'
+1266: '        if (!globalData || !globalData.groups) return;\r\n'
+1267: '        \r\n'
+1268: '        const selects = [\r\n'
+1269: "          document.getElementById('grpSelect'),\r\n"
+1270: "          document.getElementById('grpSelectStats')\r\n"
+1271: '        ];\r\n'
+1272: '        \r\n'
+1273: '        let allowedGroups = [];\r\n'
+1274: '        let userGrps = (currentUser && currentUser.groups) ? currentUser.groups : [];\r\n'
+1275: "        if (typeof userGrps === 'string') userGrps = userGrps.split(',').map(s=>s.trim());\r\n"
+1276: '        \r\n'
+1277: "        if (!currentUser || currentUser.role === 'admin' || currentUser.role === 'viewer') {\r\n"
+1278: "          allowedGroups = ['전체 보기'].concat(globalData.groups || []);\r\n"
+1279: '        } else if (userGrps && userGrps.length > 0) {\r\n'
+1280: '          allowedGroups = (globalData.groups || []).filter(g => userGrps.includes(g));\r\n'
+1281: '        } else {\r\n'
+1282: "          allowedGroups = ['전체 보기']; // Fallback\r\n"
+1283: '        }\r\n'
+1284: '        \r\n'

@@ -1,0 +1,30 @@
+id="mobile-header" class="mobile-only">
+    <h2>회정교회 출석체크</h2>
+    <button onclick="doLogout()" class="logout-btn">로그아웃</button>
+  </header>
+
+  <div id="layout-wrapper">
+    <!-- Sidebar / Topbar -->
+    <nav class="sidebar">
+      <div class="sidebar-brand pc-only">
+        <h2>회정교회<br>출석체크 시스템</h2>
+      </div>
+      
+      <div class="menu-items">
+        <div class="tab-item active" onclick="switchTab('attendance', this)">출석</div>
+        <div class="tab-item" onclick="switchTab('birthday', this)">생일</div>
+        <div class="tab-item" onclick="switchTab('stats', this)">통계</div>
+      </div>
+      
+      <div class="sidebar-footer pc-only">
+        <button onclick="doLogout()" class="logout-btn">로그아웃</button>
+      </div>
+    </nav>
+    
+    <main id="main-content">
+<div id="sec-attendance" class="container section active">
+    <h2>출석 체크</h2>
+    <div class="flex-row">
+      <div class="flex-col">
+        <label>날짜</label>
+        <input type="date" id="attDate" onchange="fetchData

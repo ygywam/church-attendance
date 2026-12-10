@@ -1,0 +1,19 @@
+function fetchData() {
+      const dateVal = document.getElementById("attDate").value;
+      if(!dateVal) return;
+      
+      document.getElementById("tableContainer").innerHTML = "<p style='text-align: center;'>데이터를 불러오는 중입니다... 🔄</p>";
+      document.getElementById("saveBtn").disabled = true;
+      
+      google.script.run
+        .withSuccessHandler(function(res) {
+          globalData = res;
+          updateGroupSelect();
+          renderTable();
+          document.getElementById("saveBtn").disabled = false;
+        })
+        .withFailureHandler(function(err) {
+          document.getElementById("tableContainer").innerHTML = "<p style='color:red;'>오류: " + err.message + "</p>";
+        })
+        .getInitData(dateVal);
+    }
