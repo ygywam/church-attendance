@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import * as XLSX from 'xlsx';
 import { supabase } from '../lib/supabase';
 import { AttendanceLog } from '../types';
 import { normalizeDateStr } from '../utils/format';
+import { readSpreadsheetRows } from '../utils/spreadsheet';
 
 interface AdminUserRow {
   id: number;
@@ -126,10 +126,7 @@ export const AdminTab: React.FC<AdminTabProps> = ({ onRefresh, showToast }) => {
     const file = e.target.files?.[0];
     if (!file || !supabase) return;
     try {
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf, { type: 'array', cellDates: true });
-      const sheet = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '' });
+      const { sheetName, rows } = await readSpreadsheetRows(file, ['attendance_log', 'attendance', '출석']);
 
       const payload: AttendanceLog[] = rows
         .map((r) => ({
@@ -150,9 +147,10 @@ export const AdminTab: React.FC<AdminTabProps> = ({ onRefresh, showToast }) => {
         .from('attend_attendance_log')
         .upsert(payload, { onConflict: 'att_date,meeting_name,member_name,group_name', ignoreDuplicates: true });
       if (error) throw error;
-      showToast(`기존 출석 기록 ${payload.length}건이 이관되었습니다.`);
+      showToast(`'${sheetName}' 시트에서 출석 기록 ${payload.length}건이 이관되었습니다.`);
     } catch (err: unknown) {
-      showToast('출석 이관 오류: ' + (err instanceof Error ? err.message : '오류'));
+      const msg = (err as { message?: string })?.message || (err instanceof Error ? err.message : '오류');
+      showToast('출석 이관 오류: ' + msg);
     }
   };
 

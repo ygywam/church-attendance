@@ -8,6 +8,7 @@ import {
   isGroupMatch,
   resolveCanonicalGroup,
 } from '../utils/format';
+import { readSpreadsheetRows } from '../utils/spreadsheet';
 
 interface MembersTabProps {
   currentUser: AppUser;
@@ -281,10 +282,7 @@ export const MembersTab: React.FC<MembersTabProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf, { type: 'array', cellDates: true });
-      const firstSheet = wb.Sheets[wb.SheetNames[0]];
-      const rawRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(firstSheet, { defval: '' });
+      const { sheetName, rows: rawRows } = await readSpreadsheetRows(file, ['members', '명단']);
 
       const parsed: Omit<Member, 'id'>[] = rawRows
         .map((r) => {
@@ -299,13 +297,21 @@ export const MembersTab: React.FC<MembersTabProps> = ({
           };
           const name = String(getCol(['이름', 'name']) || '').trim();
           const groupRaw = String(getCol(['소그룹', '구역', '조', 'group']) || '').trim();
-          const lunarRaw = String(getCol(['음양', '음/양', '음력', 'lunar']) || '').trim();
+          const lunarRaw = String(getCol(['음양', '음/양', '음력', '음', 'lunar']) || '').trim();
+          const lunarLower = lunarRaw.toLowerCase();
+          const isLunar =
+            lunarRaw !== '' &&
+            !lunarRaw.includes('양') &&
+            lunarLower !== 'x' &&
+            lunarLower !== 'n' &&
+            lunarLower !== 'no' &&
+            lunarLower !== 'false';
           const famRaw = String(getCol(['가족id', '가족', 'famid']) || '').trim();
           return {
             name,
             gender: String(getCol(['성별', 'gender']) || '').trim(),
             birth_date: formatBirthForStorage(getCol(['생일', '생년월일', 'birth'])),
-            is_lunar: lunarRaw.includes('음') ? '음력' : '양력',
+            is_lunar: isLunar ? '음력' : '양력',
             phone: formatPhoneForStorage(getCol(['전화번호', '연락처', 'phone'])),
             address: String(getCol(['주소', 'address']) || '').trim(),
             family_id: famRaw ? parseInt(famRaw, 10) || null : null,
@@ -318,6 +324,8 @@ export const MembersTab: React.FC<MembersTabProps> = ({
       setUploadPreview(parsed);
       if (parsed.length === 0) {
         showToast('읽어온 행이 없습니다. "이름" 열이 포함되어 있는지 확인해 주세요.');
+      } else {
+        showToast(`'${sheetName}' 시트에서 ${parsed.length}명을 불러왔습니다. 미리보기 확인 후 등록해 주세요.`);
       }
     } catch (err: unknown) {
       showToast('엑셀 읽기 오류: ' + (err instanceof Error ? err.message : '파일 형식 확인'));
