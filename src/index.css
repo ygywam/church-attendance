@@ -123,6 +123,10 @@ button {
   margin-left: 230px;
   padding: 24px 24px 80px 24px;
   min-width: 0;
+  background-color: var(--color-bg);
+  background-image: linear-gradient(rgba(248, 250, 252, 0.88), rgba(248, 250, 252, 0.92)), url('/church-bg.png');
+  background-repeat: repeat;
+  background-position: top left;
 }
 
 .container-card {
