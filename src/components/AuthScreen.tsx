@@ -67,7 +67,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       };
       onLoginSuccess(user);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : '로그인 중 오류가 발생했습니다.';
+      const msg = (err as { message?: string })?.message || (err instanceof Error ? err.message : '로그인 중 오류가 발생했습니다.');
       setLoginErr(msg);
     } finally {
       setLoading(false);
@@ -106,7 +106,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       setMode('login');
       setLoginId(regId.trim());
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : '회원가입 중 오류가 발생했습니다.';
+      const msg = (err as { message?: string })?.message || (err instanceof Error ? err.message : '회원가입 중 오류가 발생했습니다.');
       setSignupErr(msg);
     } finally {
       setLoading(false);
@@ -145,7 +145,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             className="login-left-panel"
             style={{
               flex: 1.15,
-              background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
+              position: 'relative',
+              overflow: 'hidden',
+              background: '#2563eb',
               color: '#ffffff',
               display: 'flex',
               flexDirection: 'column',
@@ -153,33 +155,40 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               padding: '40px',
             }}
           >
-            <h2
-              style={{
-                color: '#ffffff',
-                fontSize: 30,
-                marginBottom: 14,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-              }}
-            >
-              <span>⛪</span> 회정교회 출석체크 시스템
-            </h2>
-            <p style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.6, margin: 0, opacity: 0.95 }}>
-              예수 그리스도를 만남이 곧,
-              <br />
-              축복의 시작입니다!!
-            </p>
             <div
               style={{
-                marginTop: 28,
-                padding: '10px 14px',
-                background: 'rgba(255,255,255,0.16)',
-                borderRadius: 8,
-                fontSize: 13,
+                position: 'absolute',
+                inset: 0,
+                backgroundImage: "url('/church-bg.png')",
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+                opacity: 0.25,
+                mixBlendMode: 'overlay',
               }}
-            >
-              2027 Supabase + Vercel 고속 업그레이드 버전 (v5.0)
+            />
+            <div style={{ position: 'relative', zIndex: 2 }}>
+              <h2
+                style={{
+                  color: '#ffffff',
+                  fontSize: 30,
+                  marginBottom: 14,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 12,
+                }}
+              >
+                <img
+                  src="/icon.svg"
+                  alt="회정교회 아이콘"
+                  style={{ width: 42, height: 42, borderRadius: 10, boxShadow: '0 2px 8px rgba(0,0,0,0.22)' }}
+                />
+                <span>회정교회 출석체크 시스템</span>
+              </h2>
+              <p style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.6, margin: 0, opacity: 0.95, paddingLeft: 54 }}>
+                예수 그리스도를 만남이 곧,
+                <br />
+                축복의 시작입니다!!
+              </p>
             </div>
           </div>
 
@@ -211,7 +220,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               </div>
             )}
 
-            <h3 style={{ marginBottom: 6, fontSize: 24, color: '#1e293b', textAlign: 'left' }}>
+            <h3 style={{ marginBottom: 6, fontSize: 24, color: '#1e293b', textAlign: 'center' }}>
               {mode === 'login' ? '로그인' : '회원가입'}
             </h3>
             <p style={{ color: '#64748b', marginBottom: 20, fontSize: 14, marginTop: 0 }}>

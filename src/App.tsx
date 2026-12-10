@@ -30,6 +30,7 @@ export const App: React.FC = () => {
   const [prayers, setPrayers] = useState<PrayerLog[]>([]);
   const [reports, setReports] = useState<ReportItem[]>([]);
   const [notice, setNotice] = useState<NoticeItem | null>(null);
+  const [loginGroupHints, setLoginGroupHints] = useState<string[]>([]);
   const [loadingInit, setLoadingInit] = useState(false);
 
   const [toastMsg, setToastMsg] = useState('');
@@ -72,15 +73,31 @@ export const App: React.FC = () => {
       setReports((repRes.data || []) as ReportItem[]);
       setNotice(notRes.data && notRes.data.length > 0 ? (notRes.data[0] as NoticeItem) : null);
     } catch (err: unknown) {
-      showToast('데이터 불러오기 오류: ' + (err instanceof Error ? err.message : '오류'));
+      const msg = (err as { message?: string })?.message || (err instanceof Error ? err.message : String(err));
+      showToast('데이터 불러오기 오류: ' + msg);
     } finally {
       setLoadingInit(false);
     }
   }, [showToast]);
 
   useEffect(() => {
-    loadAllData();
-  }, [loadAllData]);
+    if (currentUser) {
+      loadAllData();
+      return;
+    }
+    if (!supabase) return;
+    supabase
+      .from('attend_members')
+      .select('group_name')
+      .then(({ data }) => {
+        if (!data) return;
+        const set = new Set<string>();
+        data.forEach((row: { group_name?: string | null }) => {
+          if (row.group_name?.trim()) set.add(row.group_name.trim());
+        });
+        setLoginGroupHints(Array.from(set).sort((a, b) => a.localeCompare(b, 'ko')));
+      });
+  }, [currentUser, loadAllData]);
 
   const handleLoginSuccess = (user: AppUser) => {
     setCurrentUser(user);
@@ -112,7 +129,7 @@ export const App: React.FC = () => {
     <>
       {!currentUser ? (
         <AuthScreen
-          existingGroups={allGroups}
+          existingGroups={allGroups.length > 0 ? allGroups : loginGroupHints}
           onLoginSuccess={handleLoginSuccess}
           onOpenTerms={() => setTermsOpen(true)}
           onOpenPrivacy={() => setPrivacyOpen(true)}
@@ -122,8 +139,9 @@ export const App: React.FC = () => {
           {/* 모바일 상단 헤더 */}
           <header className="mobile-header">
             <div style={{ minWidth: 'max-content' }}>
-              <div style={{ fontFamily: 'var(--font-heading)', fontSize: 16, color: 'var(--color-primary)' }}>
-                회정교회 출석체크
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontFamily: 'var(--font-heading)', fontSize: 16, color: 'var(--color-primary)' }}>
+                <img src="/icon.svg" alt="회정교회 아이콘" style={{ width: 22, height: 22, borderRadius: 5 }} />
+                <span>회정교회 출석체크</span>
               </div>
               <div style={{ fontFamily: 'var(--font-accent)', fontSize: 12, color: '#64748b' }}>
                 {currentUser.name}님 환영합니다
@@ -170,7 +188,12 @@ export const App: React.FC = () => {
               <div>
                 <div className="sidebar-brand">
                   <h2>
-                    ⛪ 회정교회
+                    <img
+                      src="/icon.svg"
+                      alt="회정교회 아이콘"
+                      style={{ width: 28, height: 28, borderRadius: 7, verticalAlign: 'middle', marginRight: 6 }}
+                    />
+                    회정교회
                     <br />
                     출석체크 시스템
                   </h2>
